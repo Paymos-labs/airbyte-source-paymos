@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install airbyte-cdk and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "airbyte-cdk>=7.49.0,<8.0.0" "jsonschema>=4,<5" "pytest>=8,<10" "requests-mock>=1,<2" "pyyaml>=6,<7"
+
+      - name: Run unit tests against real airbyte-cdk
+        run: pytest unit_tests -v
